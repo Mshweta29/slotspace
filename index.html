@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SlotSpace parking management web simulation">
+    <title>SlotSpace | Parking Management</title>
+    <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <a class="brand" href="#dashboard" aria-label="SlotSpace dashboard">
+                <img class="brand-mark" src="assets/logo.svg" alt="">
+                <span>Slot<span class="brand-accent">Space</span></span>
+            </a>
+
+            <p class="nav-heading">WORKSPACE</p>
+            <nav class="navigation" aria-label="Main navigation">
+                <a class="nav-link active" href="#dashboard" data-view="dashboard">Dashboard</a>
+                <a class="nav-link" href="#vehicles" data-view="vehicles">Vehicles</a>
+                <a class="nav-link" href="#registration" data-view="registration">Registration</a>
+                <a class="nav-link" href="#parking" data-view="parking">Parking Control</a>
+                <a class="nav-link" href="#history" data-view="history">Parking History</a>
+            </nav>
+
+            <div class="sidebar-note">
+                <span class="status-dot"></span>
+                <div><strong>Simulation mode</strong><small>No physical RFID reader connected</small></div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">PARKING MANAGEMENT</p>
+                    <h1 id="page-title">Dashboard</h1>
+                </div>
+                <div class="admin-chip"><span class="admin-avatar">A</span><span>Administrator</span></div>
+            </header>
+
+            <section class="view active-view" id="dashboard-view">
+                <div class="welcome-row">
+                    <div>
+                        <h2>Overview</h2>
+                        <p class="muted">Current state of the parking lot.</p>
+                    </div>
+                    <span class="date-label" id="today-label"></span>
+                </div>
+
+                <div class="hero"><img src="assets/hero.webp" alt="Illustration of a parking lot with cars"></div>
+
+                <div class="stats-grid">
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Total registered</span></div><strong
+                            id="total-vehicles">0</strong><small>Registered vehicles</small>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Currently parked</span></div><strong
+                            id="parked-vehicles">0</strong><small>Vehicles inside</small>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Available slots</span></div><strong
+                            id="available-slots">50</strong><small>Out of 50 parking slots</small>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Total revenue</span></div><strong
+                            id="total-revenue">₹0</strong><small>Completed parking sessions</small>
+                    </article>
+                </div>
+
+                <div class="content-grid">
+                    <article class="panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Recent activity</h2>
+                                <p class="muted">Latest entries and exits</p>
+                            </div><button class="text-button" data-go="history">View history</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Vehicle</th>
+                                        <th>RFID CARD</th>
+                                        <th>ACTIVITY</th>
+                                        <th>TIME</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-activity">
+                                    <tr>
+                                        <td colspan="4" class="empty-state"><img src="assets/empty.svg" alt="">No
+                                            parking activity yet.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                    <article class="panel capacity-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Parking capacity</h2>
+                                <p class="muted">Live occupancy</p>
+                            </div>
+                        </div>
+                        <div class="capacity-number"><strong id="capacity-percent">0%</strong><span>occupied</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="capacity-bar"></div>
+                        </div>
+                        <div id="slot-map" class="slot-map" aria-label="Slot map"></div>
+                        <div class="capacity-legend"><span><i class="legend-dot occupied-dot"></i>Occupied <b
+                                    id="capacity-occupied">0</b></span><span><i
+                                    class="legend-dot available-dot"></i>Available <b
+                                    id="capacity-available">50</b></span></div>
+                        <p class="helper-text">Parking capacity is set to 50 slots for this demo.</p>
+                    </article>
+                </div>
+            </section>
+
+            <section class="view" id="registration-view">
+                <div class="section-intro">
+                    <h2>Register a vehicle</h2>
+                    <p class="muted">Add an owner and vehicle to the SlotSpace demo.</p>
+                </div>
+                <div class="hero hero-sm"><img src="assets/banner-register.webp" alt="Vehicle registration"></div>
+                <form class="panel form-panel" id="registration-form">
+                    <div class="form-section-title"><span>01</span>
+                        <div>
+                            <h3>Owner information</h3>
+                            <p class="muted">Basic contact details</p>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <label>Owner full name<input id="owner-name" name="ownerName" type="text"
+                                placeholder="e.g. Demo User" required maxlength="60"></label>
+                        <label>Mobile number<input id="owner-mobile" name="mobile" type="tel" inputmode="numeric"
+                                placeholder="10-digit mobile number" pattern="[6-9][0-9]{9}" required></label>
+                    </div>
+                    <div class="form-section-title"><span>02</span>
+                        <div>
+                            <h3>Identity document</h3>
+                            <p class="muted">Demo checks document number format only, not authenticity.</p>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <label>Document type<select id="document-type" name="documentType">
+                                <option value="PAN">PAN Card</option>
+                                <option value="Driving Licence">Driving Licence</option>
+                            </select></label>
+                        <label>Document number<input id="document-number" name="documentNumber" type="text"
+                                placeholder="ABCDE1234F" required autocomplete="off"></label>
+                    </div>
+                    <div class="form-section-title"><span>03</span>
+                        <div>
+                            <h3>Vehicle information</h3>
+                            <p class="muted">Link a vehicle to its simulated RFID card.</p>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <label>Vehicle registration number<input id="vehicle-number" name="vehicleNumber" type="text"
+                                placeholder="e.g. MH12AB1234" required></label>
+                        <label>Vehicle type<select id="vehicle-type" name="vehicleType">
+                                <option>Car</option>
+                                <option>Bike</option>
+                                <option>SUV</option>
+                                <option>Other</option>
+                            </select></label>
+                    </div>
+                    <p class="form-message" id="registration-message" role="status"></p>
+                    <div class="form-actions"><button class="button button-primary" type="submit">Register
+                            vehicle</button><button class="button button-secondary" type="reset">Clear form</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="view" id="vehicles-view">
+                <div class="section-intro section-heading-row">
+                    <div>
+                        <h2>Registered vehicles</h2>
+                        <p class="muted">Manage vehicles and their simulated RFID cards.</p>
+                    </div>
+                    <div class="btn-row"><button class="button button-secondary" id="seed-btn" type="button">Load demo
+                            data</button><button class="button button-secondary" id="reset-btn" type="button">Reset
+                            data</button><button class="button button-primary" data-go="registration">＋ Add
+                            vehicle</button></div>
+                </div>
+                <article class="panel">
+                    <div class="toolbar"><input id="vehicle-search" class="search-input" type="search"
+                            placeholder="Search vehicle, owner or RFID ID..."></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>OWNER</th>
+                                    <th>VEHICLE</th>
+                                    <th>TYPE</th>
+                                    <th>RFID CARD</th>
+                                    <th>STATUS</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="vehicles-table">
+                                <tr>
+                                    <td colspan="6" class="empty-state">No vehicles registered yet.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </section>
+
+            <section class="view" id="parking-view">
+                <div class="section-intro">
+                    <h2>Parking control</h2>
+                    <p class="muted">Simulate a card scan to record vehicle entry or exit.</p>
+                </div>
+                <div class="hero hero-sm"><img src="assets/banner-scan.webp" alt="RFID card scan"></div>
+                <div class="parking-layout">
+                    <article class="panel scanner-panel">
+                        <p class="eyebrow">RFID reader (simulated)</p>
+                        <h2>Scan a card</h2>
+                        <p class="muted">Enter a registered RFID ID to process a parking event.</p>
+                        <form id="scan-form"><label class="full-label">RFID card ID<input id="rfid-input" type="text"
+                                    placeholder="e.g. SS-0001" autocomplete="off" required></label><button
+                                class="button button-primary full-button" type="submit">Process card</button></form>
+                        <p class="form-message" id="scan-message" role="status"></p>
+                    </article>
+                    <article class="panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Vehicles inside</h2>
+                                <p class="muted">In the lot right now</p>
+                            </div>
+                        </div>
+                        <div id="inside-list" class="inside-list">
+                            <p class="empty-state">No vehicles are currently parked.</p>
+                        </div>
+                    </article>
+                </div>
+                <p class="helper-text">Demo pricing (first hour / each extra hour): Bike ₹15/₹10 · Car ₹30/₹20 · SUV
+                    ₹40/₹25 · Other ₹30/₹20. Charges are calculated when a vehicle exits.</p>
+            </section>
+
+            <section class="view" id="history-view">
+                <div class="section-intro">
+                    <h2>Parking history</h2>
+                    <p class="muted">Completed parking sessions and collected charges.</p>
+                </div>
+                <div class="hero hero-sm"><img src="assets/banner-history.webp" alt="Parking history chart"></div>
+                <article class="panel">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>VEHICLE</th>
+                                    <th>RFID CARD</th>
+                                    <th>ENTRY TIME</th>
+                                    <th>EXIT TIME</th>
+                                    <th>DURATION</th>
+                                    <th>FEE</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table">
+                                <tr>
+                                    <td colspan="6" class="empty-state">No completed parking sessions yet.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </section>
+
+            <footer class="footer">SlotSpace Web Simulation <span>Built with HTML, CSS & JavaScript</span></footer>
+        </main>
+    </div>
+    <script src="js/validation.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/vehicles.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
